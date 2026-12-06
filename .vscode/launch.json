@@ -1,0 +1,48 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "pwa-chrome",
+            "request": "launch",
+            "name": "Run PizzaHaus home page",
+            "url": "file:///${workspaceFolder}/midterm/index.html",
+            "webRoot": "${workspaceFolder}/midterm",
+            "presentation": { "order": 1 }
+        },
+        {
+            "type": "pwa-chrome",
+            "request": "launch",
+            "name": "Run PizzaHaus customer login",
+            "url": "file:///${workspaceFolder}/midterm/customer-login.html",
+            "webRoot": "${workspaceFolder}/midterm",
+            "presentation": { "order": 2 }
+        },
+        {
+            "type": "pwa-chrome",
+            "request": "launch",
+            "name": "Run PizzaHaus staff portal",
+            "url": "file:///${workspaceFolder}/midterm/staff-login.html",
+            "webRoot": "${workspaceFolder}/midterm",
+            "presentation": { "order": 3 }
+        },
+        {
+            "type": "pwa-chrome",
+            "request": "launch",
+            "name": "Run PizzaHaus admin dashboard",
+            "url": "file:///${workspaceFolder}/midterm/admin.html",
+            "webRoot": "${workspaceFolder}/midterm",
+            "presentation": { "order": 4 }
+        },
+        {
+            "type": "pwa-chrome",
+            "request": "launch",
+            "name": "Run PizzaHaus clerk dashboard",
+            "url": "file:///${workspaceFolder}/midterm/clerk.html",
+            "webRoot": "${workspaceFolder}/midterm",
+            "presentation": { "order": 5 }
+        }
+    ]
+}

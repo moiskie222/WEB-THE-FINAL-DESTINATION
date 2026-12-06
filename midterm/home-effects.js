@@ -24,9 +24,9 @@ if (hero) {
   const price = hero.querySelector("[data-carousel-price]");
   const orderLink = hero.querySelector("[data-carousel-order]");
   const products = [
-    { name: "Ham & Cheese", price: "P150" },
-    { name: "Hawaiian", price: "P150" },
-    { name: "Pepperoni", price: "P150" }
+    { name: "Ham & Cheese", price: "P150.00" },
+    { name: "Hawaiian", price: "P150.00" },
+    { name: "Pepperoni", price: "P150.00" }
   ];
 
   const updateProduct = () => {
@@ -50,7 +50,7 @@ if (hero) {
 if (welcomeStrip && welcomeMessage && welcomeDismiss) {
   const messages = [
     "Freshly baked daily, made to share.",
-    "Find PizzaHaus in Sipocot and Naga City.",
+    "Find PizzaHaus in Sipocot.",
     "Explore the menu and find your new favorite."
   ];
   let messageIndex = 0;

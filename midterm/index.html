@@ -30,10 +30,11 @@
         <a class="border-b-2 border-red-800 py-2 font-semibold text-red-800 dark:border-orange-300 dark:text-orange-300" aria-current="page" href="index.html">Home</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page1.html">Menu</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page2.html">About</a>
-        <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page4.html">Locations</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page3.html">Contact</a>
       </nav>
       <div class="flex items-center gap-2">
+        <a id="customer-account-link" class="max-w-32 truncate rounded-full bg-red-800 px-4 py-2 text-sm font-bold text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-red-600 dark:bg-orange-300 dark:text-stone-900" href="customer-login.html">Sign in</a>
+        <button class="customer-signout-desktop rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-stone-700 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
         <button id="theme-toggle" class="rounded-full border border-stone-300 px-3 py-2 text-sm font-semibold hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-stone-700 dark:hover:bg-stone-800" type="button" aria-label="Switch to dark mode" aria-pressed="false"><img class="inline-block h-5 w-5 align-middle object-contain" src="images/sun-icon.webp" alt="Sun icon" aria-hidden="true">
             <span class="hidden sm:inline">Theme</span>
         </button>
@@ -45,8 +46,9 @@
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="index.html">Home</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page1.html">Menu</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page2.html">About</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page4.html">Locations</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page3.html">Contact</a>
+        <a id="mobile-customer-account" class="rounded-lg px-3 py-2 font-semibold text-red-800 hover:bg-orange-100 dark:text-orange-300 dark:hover:bg-stone-800" href="customer-login.html">Sign in</a>
+        <button class="rounded-lg px-3 py-2 text-left font-semibold hover:bg-orange-100 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
       </div>
     </nav>
   </header>
@@ -78,7 +80,7 @@
               <p class="text-xs font-bold uppercase tracking-widest text-amber-300">Featured pizza</p>
               <p class="mt-1 text-lg font-extrabold" data-carousel-product>Ham &amp; Cheese</p>
             </div>
-            <p class="text-lg font-black" data-carousel-price>P150</p>
+            <p class="text-lg font-black" data-carousel-price>P150.00</p>
             <a class="rounded-full bg-amber-300 px-5 py-2.5 text-sm font-extrabold text-stone-900 transition hover:bg-amber-200" data-carousel-order href="page1.html?search=Ham%20%26%20Cheese">Order</a>
           </div>
         </div>
@@ -130,6 +132,17 @@
       </div>
     </section>
 
+    <section id="visit" class="mx-auto max-w-7xl px-4 pb-14 sm:px-6" aria-labelledby="visit-heading">
+      <div class="flex flex-col gap-5 rounded-3xl border border-orange-100 bg-white/85 p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/85 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p class="font-bold uppercase tracking-widest text-red-800 dark:text-orange-300">Visit us</p>
+          <h2 class="mt-2 text-2xl font-extrabold" id="visit-heading">PizzaHaus Sipocot</h2>
+          <p class="mt-2 text-stone-600 dark:text-stone-300">Sipocot, Camarines Sur · Daily, 10:00 AM - 9:00 PM</p>
+        </div>
+        <a class="shrink-0 rounded-full bg-red-800 px-6 py-3 text-center font-bold text-white transition hover:bg-red-900 dark:bg-orange-300 dark:text-stone-900 dark:hover:bg-orange-200" href="https://maps.app.goo.gl/vxmsJbgkzpZRNfdX6" target="_blank" rel="noopener noreferrer">View location in Google Maps</a>
+      </div>
+    </section>
+
     <section class="mx-auto max-w-7xl px-4 pb-14 sm:px-6" aria-labelledby="hot-right-now-heading">
       <div class="flex items-start gap-4 rounded-3xl border border-orange-100 bg-orange-50 p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900 sm:p-8">
         <span class="text-2xl" aria-hidden="true">🔥</span>
@@ -139,11 +152,56 @@
         </div>
       </div>
     </section>
+
+    <section class="mx-auto max-w-7xl px-4 pb-14 sm:px-6" aria-labelledby="feedback-heading" data-feedback-dashboard>
+      <div class="rounded-3xl border border-orange-100 bg-white/85 p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/85 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="font-bold uppercase tracking-widest text-red-800 dark:text-orange-300">Customer feedback</p>
+            <h2 class="mt-2 text-2xl font-extrabold" id="feedback-heading">Ratings &amp; reviews</h2>
+          </div>
+          <a class="shrink-0 rounded-full bg-red-800 px-6 py-3 text-center font-bold text-white transition hover:bg-red-900 dark:bg-orange-300 dark:text-stone-900 dark:hover:bg-orange-200" href="page3.html#contact-form">Share feedback</a>
+        </div>
+
+        <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">Ratings and comments submitted by PizzaHaus customers.</p>
+        <p class="mt-4 rounded-xl bg-red-100 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200" data-feedback-error role="status" hidden></p>
+
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          <section class="rounded-2xl bg-orange-50 p-5 dark:bg-stone-950" aria-labelledby="rating-summary-heading">
+            <h3 id="rating-summary-heading" class="font-bold">Overall rating</h3>
+            <div class="mt-3 flex items-end gap-3">
+              <p class="text-4xl font-black" data-feedback-average>—</p>
+              <div class="pb-1">
+                <p class="text-amber-500" data-feedback-average-stars aria-label="No ratings yet">☆☆☆☆☆</p>
+                <p class="text-sm text-stone-600 dark:text-stone-300" data-feedback-count>0 ratings</p>
+              </div>
+            </div>
+            <div class="mt-5 grid gap-2" role="list" aria-label="Rating breakdown">
+              <div class="flex items-center gap-3 text-sm" role="listitem" data-rating-row="5"><span class="w-12">5 stars</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-orange-200 dark:bg-stone-700"><div class="h-full rounded-full bg-amber-500" data-rating-bar></div></div><span class="w-6 text-right" data-rating-count>0</span></div>
+              <div class="flex items-center gap-3 text-sm" role="listitem" data-rating-row="4"><span class="w-12">4 stars</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-orange-200 dark:bg-stone-700"><div class="h-full rounded-full bg-amber-500" data-rating-bar></div></div><span class="w-6 text-right" data-rating-count>0</span></div>
+              <div class="flex items-center gap-3 text-sm" role="listitem" data-rating-row="3"><span class="w-12">3 stars</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-orange-200 dark:bg-stone-700"><div class="h-full rounded-full bg-amber-500" data-rating-bar></div></div><span class="w-6 text-right" data-rating-count>0</span></div>
+              <div class="flex items-center gap-3 text-sm" role="listitem" data-rating-row="2"><span class="w-12">2 stars</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-orange-200 dark:bg-stone-700"><div class="h-full rounded-full bg-amber-500" data-rating-bar></div></div><span class="w-6 text-right" data-rating-count>0</span></div>
+              <div class="flex items-center gap-3 text-sm" role="listitem" data-rating-row="1"><span class="w-12">1 star</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-orange-200 dark:bg-stone-700"><div class="h-full rounded-full bg-amber-500" data-rating-bar></div></div><span class="w-6 text-right" data-rating-count>0</span></div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-orange-100 p-5 dark:border-stone-800" aria-labelledby="recent-feedback-heading">
+            <h3 id="recent-feedback-heading" class="font-bold">Recent comments</h3>
+            <p class="mt-3 text-sm text-stone-600 dark:text-stone-300" data-feedback-empty role="status">No ratings yet. Be the first to share your experience.</p>
+            <ul class="mt-3 grid gap-3" data-feedback-list></ul>
+          </section>
+        </div>
+        <p class="mt-4 text-xs text-stone-500 dark:text-stone-400">Feedback is stored by PizzaHaus. Names and comments appear publicly only when customers choose to share them.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="border-t border-orange-100 bg-white/85 px-4 py-6 text-center text-sm text-stone-600 backdrop-blur dark:border-stone-800 dark:bg-stone-950/85 dark:text-stone-300">
     © 2026 PizzaHouse · Fresh from our oven
   </footer>
+  <script src="api-client.js" defer></script>
+  <script src="feedback.js" defer></script>
+  <script src="customer-auth.js" defer></script>
   <script src="theme.js" defer></script>
   <script src="mobile-nav.js" defer></script>
   <script src="carousel.js" defer></script>

@@ -1,7 +1,7 @@
 body {
   background-color: #fff8d8;
   background-image:
-    linear-gradient(rgba(255, 250, 225, 0.12), rgba(255, 250, 225, 0.12)),
+    linear-gradient(rgba(255, 250, 225, 0.82), rgba(255, 250, 225, 0.82)),
     url("images/pizzahaus-background.png");
   background-position: center top;
   background-size: cover;

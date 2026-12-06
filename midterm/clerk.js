@@ -6,7 +6,9 @@ const clerkNotice = document.querySelector("#staff-notice");
 const historyDialog = document.querySelector("#history-order-dialog");
 const historyDialogTitle = document.querySelector("#history-dialog-title");
 const historyDialogContent = document.querySelector("#history-dialog-content");
+const requestList = document.querySelector("#clerk-request-list");
 const allowedStatuses = ["Received", "Preparing", "Ready", "Completed", "Delivered", "Cancelled"];
+const allowedRequestStatuses = ["Pending", "In progress", "Resolved"];
 const clerkData = window.PizzaHausData;
 const historyStatuses = new Set(["Completed", "Delivered", "Cancelled"]);
 
@@ -35,7 +37,7 @@ function renderOverview(orders) {
   const historyCount = orders.filter((order) => historyStatuses.has(orderStatus(order))).length;
   const inProgress = orders.length - historyCount;
   const summary = [
-    ["All orders", orders.length, "Orders saved in this browser", "▣"],
+    ["All orders", orders.length, "Orders saved in the database", "▣"],
     ["Current orders", inProgress, "New and in-progress orders", "◷"],
     ["Order history", historyCount, "Completed, delivered, or cancelled", "✓"]
   ];
@@ -54,6 +56,15 @@ function orderStatus(order) {
   return allowedStatuses.includes(order.Status) ? order.Status : "Received";
 }
 
+function formatOrderItem(item) {
+  const options = [
+    item.Size ? `${item.Size}"` : "",
+    item.Crust || "",
+    ...(Array.isArray(item.Toppings) ? item.Toppings : [])
+  ].filter(Boolean);
+  return `${item.Quantity ?? "—"} × ${item.ItemName || "—"}${options.length ? ` (${options.join(", ")})` : ""}`;
+}
+
 function fitCurrentOrders() {
   const cards = orderList.querySelectorAll(".clerk-control-card");
   orderList.style.maxHeight = cards.length > 1
@@ -61,9 +72,9 @@ function fitCurrentOrders() {
     : "";
 }
 
-function renderOrders() {
+async function renderOrders() {
   try {
-    const orders = clerkData.getOrders().slice().sort((a, b) =>
+    const orders = (await clerkData.getStaffOrders()).slice().sort((a, b) =>
       String(b.OrderDateTime || "").localeCompare(String(a.OrderDateTime || ""))
     );
     const currentOrders = orders.filter((order) => !historyStatuses.has(orderStatus(order)));
@@ -107,7 +118,7 @@ function renderOrders() {
         if (items.length) {
           items.forEach((item) => {
             const itemRow = cloneTemplate("clerk-order-item-template");
-            itemRow.textContent = `${item.Quantity ?? "—"} × ${item.ItemName || "—"}`;
+            itemRow.textContent = formatOrderItem(item);
             itemList.append(itemRow);
           });
         } else {
@@ -158,7 +169,7 @@ function showHistoryOrder(order) {
   details.querySelector("[data-detail-contact]").textContent = order.ContactNumber || "—";
   details.querySelector("[data-detail-date]").textContent = order.OrderDateTime || "—";
   details.querySelector("[data-detail-payment]").textContent =
-    `${order.PaymentMethod || "—"} · ${order.PaymentStatus || "Demo only"}`;
+    `${order.PaymentMethod || "—"} · ${order.PaymentStatus || "—"}`;
   if (order.DeliveryLocation) {
     details.querySelector("[data-delivery-row]").hidden = false;
     details.querySelector("[data-detail-delivery]").textContent = order.DeliveryLocation;
@@ -168,7 +179,7 @@ function showHistoryOrder(order) {
   if (items.length) {
     items.forEach((item) => {
       const itemRow = cloneTemplate("clerk-order-item-template");
-      itemRow.textContent = `${item.Quantity ?? "—"} × ${item.ItemName || "—"}`;
+      itemRow.textContent = formatOrderItem(item);
       itemList.append(itemRow);
     });
   } else {
@@ -181,7 +192,41 @@ function showHistoryOrder(order) {
   historyDialog.showModal();
 }
 
-orderList.addEventListener("click", (event) => {
+async function renderRequests() {
+  try {
+    const requests = await window.PizzaHausAPI.request("/api/staff/requests");
+    if (!requests.length) {
+      showEmptyState(requestList, "There are no customer requests yet.", "clerk-empty-state");
+      return;
+    }
+    requestList.replaceChildren(...requests.map((request) => {
+      const card = cloneTemplate("clerk-request-template");
+      card.dataset.requestId = request.FeedbackID;
+      card.querySelector("[data-request-topic]").textContent = request.Topic || "Customer request";
+      card.querySelector("[data-request-customer]").textContent = request.CustomerName || "Customer";
+      card.querySelector("[data-request-status-label]").textContent = request.Status || "Pending";
+      card.querySelector("[data-request-email]").textContent = request.Email || "—";
+      card.querySelector("[data-request-branch]").textContent = request.Branch || "—";
+      card.querySelector("[data-request-order]").textContent = request.OrderReference || "—";
+      card.querySelector("[data-request-date]").textContent = request.SubmittedAt || "—";
+      card.querySelector("[data-request-message]").textContent = request.Message || "";
+      card.querySelector("[data-request-response]").value = request.StaffResponse || "";
+      const statusSelect = card.querySelector("[data-request-status]");
+      allowedRequestStatuses.forEach((status) => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        option.selected = status === (request.Status || "Pending");
+        statusSelect.append(option);
+      });
+      return card;
+    }));
+  } catch (error) {
+    showClerkNotice(error.message, true);
+  }
+}
+
+orderList.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-save-status]");
   if (!button) return;
 
@@ -193,17 +238,31 @@ orderList.addEventListener("click", (event) => {
   }
 
   try {
-    const orders = clerkData.getOrders();
-    const order = orders.find((item) => String(item.OrderID) === orderID);
-    if (!order) {
-      showClerkNotice("That order no longer exists. Refresh the order desk and try again.", true);
-      renderOrders();
-      return;
-    }
-    order.Status = statusField.value;
-    clerkData.saveOrders(orders);
+    const order = await clerkData.updateOrderStatus(orderID, statusField.value);
     showClerkNotice(`Order ${order.Reference || orderID} updated to ${order.Status}.`, false);
     renderOrders();
+  } catch (error) {
+    showClerkNotice(error.message, true);
+  }
+});
+
+requestList.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-save-request]");
+  if (!button) return;
+  const card = button.closest("[data-request-id]");
+  const status = card.querySelector("[data-request-status]").value;
+  const response = card.querySelector("[data-request-response]").value;
+  if (!allowedRequestStatuses.includes(status)) {
+    showClerkNotice("Choose a valid request status before saving.", true);
+    return;
+  }
+  try {
+    await window.PizzaHausAPI.request(`/api/staff/requests/${card.dataset.requestId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, response })
+    });
+    showClerkNotice("Customer request updated.", false);
+    await renderRequests();
   } catch (error) {
     showClerkNotice(error.message, true);
   }
@@ -234,9 +293,10 @@ historyDialog.addEventListener("click", (event) => {
 });
 
 document.querySelector("#refresh-orders").addEventListener("click", renderOrders);
-window.addEventListener("storage", (event) => {
-  if (event.key === clerkData.orderStorageKey) renderOrders();
-});
+document.querySelector("#refresh-requests").addEventListener("click", renderRequests);
+window.addEventListener("focus", renderOrders);
+window.addEventListener("focus", renderRequests);
 window.addEventListener("resize", fitCurrentOrders);
 
 renderOrders();
+renderRequests();

@@ -1,0 +1,11 @@
+{
+  "name": "pizzahaus",
+  "private": true,
+  "workspaces": [
+    "api"
+  ],
+  "scripts": {
+    "setup:admin": "npm run setup:admin --workspace=pizzahaus-api",
+    "start": "npm run start --workspace=pizzahaus-api"
+  }
+}

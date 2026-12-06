@@ -1,39 +1,5 @@
 const schema = JSON.parse(document.querySelector("#admin-schema").textContent);
 
-const storageKey = "pizzahaus-admin-records-v1";
-const resetKey = "pizzahaus-admin-demo-records-cleared-v1";
-const initialRecords = {
-  CustomerOrder: [],
-  OrderDetails: [],
-  MenuItem: [
-    { MenuItemID: 1, ItemName: "Ham & Cheese", Price: 150 },
-    { MenuItemID: 2, ItemName: "Hawaiian", Price: 150 },
-    { MenuItemID: 3, ItemName: "Pepperoni", Price: 150 },
-    { MenuItemID: 4, ItemName: "Pork Floss", Price: 180 },
-    { MenuItemID: 5, ItemName: "Overload", Price: 190 },
-    { MenuItemID: 6, ItemName: "PizzaHaus Special", Price: 220 },
-    { MenuItemID: 7, ItemName: "Beef & Mushroom", Price: 180 },
-    { MenuItemID: 8, ItemName: "Crab & Garlic", Price: 180 },
-    { MenuItemID: 9, ItemName: "Chinese Sausage", Price: 180 },
-    { MenuItemID: 10, ItemName: "Tuna & Corn", Price: 180 },
-    { MenuItemID: 11, ItemName: "Bacon", Price: 180 },
-    { MenuItemID: 12, ItemName: "Sisig", Price: 180 },
-    { MenuItemID: 13, ItemName: "Cheese Burger", Price: 180 },
-    { MenuItemID: 14, ItemName: "Combo A", Price: 225 },
-    { MenuItemID: 15, ItemName: "Combo B", Price: 375 }
-  ],
-  Store: [
-    { StoreID: 1, StoreName: "PizzaHaus Sipocot", Location: "Sipocot, Camarines Sur", OperatingHours: "Daily, 10:00 AM - 9:00 PM", ManagerName: "" },
-    { StoreID: 2, StoreName: "PizzaHaus Naga City", Location: "Naga City, Camarines Sur", OperatingHours: "Daily, 10:00 AM - 9:00 PM", ManagerName: "" }
-  ],
-  Ingredient: [],
-  Supplier: [],
-  Delivery: [],
-  InventoryTransaction: [],
-  QualityIssue: [],
-  DailyReport: []
-};
-
 const nav = document.querySelector("#side-nav");
 const sidebar = document.querySelector("#sidebar");
 const overviewPanel = document.querySelector("#overview-panel");
@@ -51,94 +17,26 @@ let dialogLockedFields = {};
 let selectedSupplierId = null;
 let resolveDeleteConfirmation = null;
 let searchTerm = "";
-let adminRecordsError = null;
 let customerOrdersError = null;
 let noticeTimer = null;
 
-function cloneInitialRecords() {
-  return JSON.parse(JSON.stringify(initialRecords));
+async function loadRecords() {
+  const data = await window.PizzaHausAPI.request("/api/admin/data");
+  Object.keys(schema).forEach((table) => {
+    if (!Array.isArray(data[table])) data[table] = [];
+  });
+  return data;
 }
 
-function loadRecords() {
-  try {
-    if (localStorage.getItem(resetKey) !== "done") {
-      localStorage.removeItem(storageKey);
-      localStorage.setItem(resetKey, "done");
-    }
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return cloneInitialRecords();
-    const parsed = JSON.parse(saved);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
-        ["MenuItem", "Store"].some((key) => !Array.isArray(parsed[key])) ||
-        Object.keys(parsed).some((key) => parsed[key] !== undefined && !Array.isArray(parsed[key]))) {
-      throw new Error("Saved admin data has an unexpected format.");
-    }
-    const normalized = Object.fromEntries(Object.keys(schema).map((key) => [
-      key,
-      key === "CustomerOrder" || key === "OrderDetails"
-        ? []
-        : Array.isArray(parsed[key]) ? parsed[key] : initialRecords[key]
-    ]));
-    const hasRemovedData = Object.keys(parsed).some((key) => !Object.prototype.hasOwnProperty.call(schema, key))
-      || Object.keys(schema).some((key) => !Array.isArray(parsed[key]))
-      || (Array.isArray(parsed.CustomerOrder) && parsed.CustomerOrder.length > 0)
-      || (Array.isArray(parsed.OrderDetails) && parsed.OrderDetails.length > 0);
-    if (hasRemovedData) localStorage.setItem(storageKey, JSON.stringify(normalized));
-    return normalized;
-  } catch (error) {
-    console.error("Unable to load admin records.", error);
-    adminRecordsError = new Error("Saved admin records could not be loaded. Project menu and store data are shown; changes may not persist.");
-    return cloneInitialRecords();
-  }
-}
-
-function refreshCustomerOrders() {
-  try {
-    if (!window.PizzaHausData || typeof window.PizzaHausData.getOrders !== "function") {
-      throw new Error("Customer order storage is unavailable. Reload the page and try again.");
-    }
-    const orders = window.PizzaHausData.getOrders();
-    if (!Array.isArray(orders)) throw new Error("Saved customer orders have an unexpected format.");
-    records.CustomerOrder = orders;
-    records.OrderDetails = orders.flatMap((order) => {
-      if (!Array.isArray(order.OrderItems)) return [];
-      return order.OrderItems.map((item, index) => {
-        const menuItem = records.MenuItem.find((entry) => entry.ItemName === item.ItemName);
-        return {
-          OrderDetailID: `${order.OrderID}-${index + 1}`,
-          OrderID: order.OrderID,
-          MenuItemID: menuItem ? menuItem.MenuItemID : "",
-          Quantity: item.Quantity,
-          Price: item.Price
-        };
-      });
-    });
-    customerOrdersError = null;
-    return true;
-  } catch (error) {
-    console.error("Unable to load customer orders in admin.", error);
-    customerOrdersError = error instanceof Error
-      ? error
-      : new Error("Customer orders could not be loaded from this browser.");
-    records.CustomerOrder = [];
-    records.OrderDetails = [];
-    return false;
-  }
-}
-
-function saveRecords() {
-  try {
-    const savedRecords = Object.fromEntries(Object.keys(schema).map((key) => [
-      key,
-      key === "CustomerOrder" || key === "OrderDetails" ? [] : records[key]
-    ]));
-    localStorage.setItem(storageKey, JSON.stringify(savedRecords));
-    return true;
-  } catch (error) {
-    console.error("Unable to save admin records.", error);
-    showNotice("Could not save your changes in this browser. Check available storage and try again.", true);
-    return false;
-  }
+async function reloadAdminRecords() {
+  records = await loadRecords();
+  renderNav();
+  if (activeTable === "Supplier" && selectedSupplierId !== null) {
+    const supplier = records.Supplier.find((item) => String(item.SupplierID) === selectedSupplierId);
+    if (supplier) renderSupplierDetails(supplier);
+    else navigate("Supplier");
+  } else if (activeTable) renderTable();
+  else renderOverview();
 }
 
 function showNotice(message, isError) {
@@ -246,12 +144,13 @@ function navigate(table) {
   dataPanel.hidden = isOverview;
   supplierPanel.hidden = true;
   document.querySelector("#add-record").hidden = isOverview || isReadOnlyTable(table);
-  document.querySelector("#breadcrumb-current").textContent = isOverview ? "Overview" : schema[table].label;
-  document.querySelector("#page-title").textContent = isOverview ? "Overview" : schema[table].label;
+  const pageTitle = isOverview ? "Overview" : schema[table].label;
+  document.querySelector("#breadcrumb-current").textContent = pageTitle;
+  document.querySelector("#page-title").textContent = pageTitle;
   document.querySelector("#page-subtitle").textContent = isOverview
     ? "A snapshot of your restaurant operations."
     : table === "CustomerOrder"
-    ? "Customer orders saved in this browser."
+    ? "Customer orders saved in the database."
     : `Manage ${schema[table].label.toLowerCase()} and their related records.`;
   document.querySelector("#page-eyebrow").textContent = isOverview ? "PIZZAHAUS MANAGEMENT" : "DATA MANAGEMENT";
   nav.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", (link.dataset.table || null) === table));
@@ -329,6 +228,8 @@ function renderSupplierDetails(supplier) {
       row.querySelector("[data-transaction-date]").textContent = transaction.TransactionDate || "—";
       row.querySelector("[data-edit-transaction]").dataset.editTransaction = transaction.TransactionID;
       row.querySelector("[data-delete-transaction]").dataset.deleteTransaction = transaction.TransactionID;
+      row.querySelector("[data-edit-transaction]").hidden = true;
+      row.querySelector("[data-delete-transaction]").hidden = true;
       return row;
     }));
     card.querySelector("[data-empty-transactions]").hidden = transactions.length > 0;
@@ -350,8 +251,8 @@ function renderOverview() {
     ? "Unavailable"
     : records.CustomerOrder.filter((order) => String(order.OrderDateTime || "").slice(0, 10) === today).length;
   const metrics = [
-    ["Orders today", ordersToday, customerOrdersError ? "Customer orders could not be loaded" : "From this browser's customer orders", "▣"],
-    ["Order value", customerOrdersError ? "Unavailable" : `₱${orderSales.toFixed(2)}`, "From this browser's customer orders", "₱"]
+    ["Orders today", ordersToday, customerOrdersError ? "Customer orders could not be loaded" : "From the database", "▣"],
+    ["Order value", customerOrdersError ? "Unavailable" : `₱${orderSales.toFixed(2)}`, "From the database", "₱"]
   ];
   const orders = customerOrdersError ? [] : [...records.CustomerOrder].sort((a, b) => String(b.OrderDateTime).localeCompare(String(a.OrderDateTime))).slice(0, 5);
   const metricsGrid = document.querySelector("#overview-metrics");
@@ -371,7 +272,7 @@ function renderOverview() {
     emptyRow.querySelector("[data-empty-table]").colSpan = 5;
     emptyRow.querySelector("[data-empty-table]").textContent = customerOrdersError
       ? "Customer orders could not be loaded."
-      : "No customer orders saved in this browser yet.";
+      : "No customer orders in the database yet.";
     orderRows.append(emptyRow);
   } else {
     orders.forEach((order) => {
@@ -441,7 +342,7 @@ function renderOrderItemsCell(order) {
 function renderTable() {
   const config = schema[activeTable];
   const hasOrderItems = activeTable === "CustomerOrder";
-  const readOnly = isReadOnlyTable(activeTable);
+  const readOnly = isReadOnlyTable(activeTable) || activeTable === "InventoryTransaction";
   const visibleColumnCount = config.fields.length + (hasOrderItems ? 1 : 0) + (readOnly ? 0 : 1);
   document.querySelector("#table-title").textContent = config.label;
   const headerRow = document.createElement("tr");
@@ -559,6 +460,12 @@ function renderTableCell(record, key) {
     const menuItem = records.MenuItem.find((item) => String(item.MenuItemID) === String(record.MenuItemID));
     return menuItem ? `${record[key]} · ${menuItem.ItemName}` : String(record[key] ?? "—");
   }
+  if (["Price", "Total", "TotalSales"].includes(key)) {
+    const amount = Number(record[key]);
+    return record[key] !== null && record[key] !== undefined && record[key] !== "" && Number.isFinite(amount)
+      ? `₱${amount.toFixed(2)}`
+      : String(record[key] ?? "—");
+  }
   return String(record[key] ?? "—");
 }
 
@@ -583,7 +490,8 @@ function openDialog(id, table, lockedFields) {
   const formFields = document.querySelector("#form-fields");
   formFields.replaceChildren();
   config.fields.forEach(([key, type, label, options]) => {
-    const required = key === config.id || (key.endsWith("Name") && key !== "ManagerName") || key === "ItemName" || key === "Description" ||
+    const required = key === config.id || key === "IsActive" || (dialogTable === "MenuCustomizationOption" && ["OptionType", "PriceDelta"].includes(key)) ||
+      (key.endsWith("Name") && key !== "ManagerName") || key === "ItemName" || key === "Description" ||
       Object.prototype.hasOwnProperty.call(dialogLockedFields, key);
     const inputId = `field-${key}`;
     const value = record[key] ?? "";
@@ -638,19 +546,15 @@ async function deleteRecord(id, table) {
     showNotice("This record is no longer available. Refresh the list and try again.", true);
     return;
   }
-  const original = records[targetTable];
-  records[targetTable] = original.filter((item) => String(item[config.id]) !== String(id));
-  if (!saveRecords()) {
-    records[targetTable] = original;
-    return;
+  try {
+    await window.PizzaHausAPI.request(`/api/admin/${encodeURIComponent(targetTable)}/${encodeURIComponent(id)}`, {
+      method: "DELETE"
+    });
+    await reloadAdminRecords();
+    showNotice("Record deleted.");
+  } catch (error) {
+    showNotice(error.message, true);
   }
-  renderNav();
-  if (activeTable === "Supplier" && selectedSupplierId !== null) {
-    const supplier = records.Supplier.find((item) => String(item.SupplierID) === selectedSupplierId);
-    if (supplier) renderSupplierDetails(supplier);
-    else navigate("Supplier");
-  } else renderTable();
-  showNotice("Record deleted.");
 }
 
 document.querySelector("#table-search").addEventListener("input", (event) => {
@@ -712,6 +616,32 @@ supplierPanel.addEventListener("click", (event) => {
 document.querySelector("#add-record").addEventListener("click", () => openDialog());
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#cancel-dialog").addEventListener("click", () => dialog.close());
+const staffAccountDialog = document.querySelector("#staff-account-dialog");
+const staffAccountForm = document.querySelector("#staff-account-form");
+const staffAccountError = document.querySelector("#staff-account-error");
+document.querySelector("#add-staff-account").addEventListener("click", () => {
+  staffAccountError.hidden = true;
+  staffAccountDialog.showModal();
+});
+document.querySelector("#close-staff-account").addEventListener("click", () => staffAccountDialog.close());
+document.querySelector("#cancel-staff-account").addEventListener("click", () => staffAccountDialog.close());
+staffAccountForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  staffAccountError.hidden = true;
+  const values = Object.fromEntries(new FormData(staffAccountForm).entries());
+  try {
+    await window.PizzaHausAPI.request("/api/accounts", {
+      method: "POST",
+      body: JSON.stringify(values)
+    });
+    staffAccountForm.reset();
+    staffAccountDialog.close();
+    showNotice(`${values.role === "admin" ? "Administrator" : "Staff"} account created in the database.`);
+  } catch (error) {
+    staffAccountError.textContent = error.message;
+    staffAccountError.hidden = false;
+  }
+});
 document.querySelector("#mobile-menu").addEventListener("click", (event) => {
   const open = sidebar.classList.toggle("open");
   event.currentTarget.setAttribute("aria-expanded", String(open));
@@ -723,7 +653,7 @@ document.querySelector("#sidebar-collapse").addEventListener("click", (event) =>
   event.currentTarget.textContent = collapsed ? "⇥" : "⇤";
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const table = dialogTable || activeTable;
   if (!table) return;
@@ -741,27 +671,22 @@ form.addEventListener("submit", (event) => {
   });
 
   const wasEditing = editingId !== null;
-  if (editingId !== null) {
-    const index = records[table].findIndex((item) => String(item[config.id]) === editingId);
-    if (index < 0) {
-      dialog.close();
-      showNotice("That record no longer exists. Refresh the table and try again.", true);
-      return;
-    }
-    records[table][index] = { ...records[table][index], ...values };
-  } else {
-    records[table].push(values);
+  try {
+    const url = wasEditing
+      ? `/api/admin/${encodeURIComponent(table)}/${encodeURIComponent(editingId)}`
+      : `/api/admin/${encodeURIComponent(table)}`;
+    await window.PizzaHausAPI.request(url, {
+      method: wasEditing ? "PUT" : "POST",
+      body: JSON.stringify(values)
+    });
+    await reloadAdminRecords();
+  } catch (error) {
+    showNotice(error.message, true);
+    return;
   }
-  if (!saveRecords()) return;
   dialog.close();
   dialogTable = null;
   dialogLockedFields = {};
-  renderNav();
-  if (activeTable === "Supplier" && selectedSupplierId !== null) {
-    const supplier = records.Supplier.find((item) => String(item.SupplierID) === selectedSupplierId);
-    if (supplier) renderSupplierDetails(supplier);
-    else navigate("Supplier");
-  } else renderTable();
   showNotice(wasEditing ? "Record updated." : "Record added.");
 });
 
@@ -773,23 +698,24 @@ window.addEventListener("hashchange", () => {
   if (nextTable !== activeTable || isSupplierManagedTable(table)) navigate(nextTable);
 });
 
-window.addEventListener("storage", (event) => {
-  const data = window.PizzaHausData;
-  if (!data || event.key !== data.orderStorageKey) return;
-  const ordersLoaded = refreshCustomerOrders();
-  renderNav();
-  if (activeTable === "CustomerOrder" || activeTable === "OrderDetails") renderTable();
-  else if (activeTable === null) renderOverview();
-  if (!ordersLoaded) showNotice(customerOrdersError.message, true);
+window.addEventListener("focus", () => {
+  if (records) reloadAdminRecords().catch((error) => showNotice(error.message, true));
 });
 
-records = loadRecords();
-refreshCustomerOrders();
-renderNav();
-const requestedTable = decodeURIComponent(window.location.hash.slice(1));
-const initialTable = isSupplierManagedTable(requestedTable)
-  ? "Supplier"
-  : Object.prototype.hasOwnProperty.call(schema, requestedTable) ? requestedTable : null;
-navigate(initialTable);
-const startupErrors = [adminRecordsError, customerOrdersError].filter(Boolean);
-if (startupErrors.length) showNotice(startupErrors.map((error) => error.message).join(" "), true);
+async function initializeAdmin() {
+  try {
+    records = await loadRecords();
+    renderNav();
+    const requestedTable = decodeURIComponent(window.location.hash.slice(1));
+    const initialTable = isSupplierManagedTable(requestedTable)
+      ? "Supplier"
+      : Object.prototype.hasOwnProperty.call(schema, requestedTable)
+      ? requestedTable
+      : null;
+    navigate(initialTable);
+  } catch (error) {
+    showNotice(error.message, true);
+  }
+}
+
+initializeAdmin();

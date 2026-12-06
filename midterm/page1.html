@@ -23,10 +23,11 @@
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="index.html">Home</a>
         <a class="border-b-2 border-red-800 py-2 font-semibold text-red-800 dark:border-orange-300 dark:text-orange-300" aria-current="page" href="page1.html">Menu</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page2.html">About</a>
-        <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page4.html">Locations</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page3.html">Contact</a>
       </nav>
       <div class="flex gap-2">
+        <a id="customer-account-link" class="max-w-32 truncate rounded-full bg-red-800 px-4 py-2 text-sm font-bold text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-red-600 dark:bg-orange-300 dark:text-stone-900" href="customer-login.html">Sign in</a>
+        <button class="customer-signout-desktop rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-stone-700 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
         <button id="theme-toggle" class="rounded-full border border-stone-300 px-3 py-2 text-sm dark:border-stone-700" type="button" aria-label="Switch to dark mode" aria-pressed="false"><img class="inline-block h-5 w-5 align-middle object-contain" src="images/sun-icon.webp" alt="Sun Icon" aria-hidden="true"> Theme</button>
         <button id="mobile-toggle" class="rounded-lg border border-stone-300 px-3 py-2 md:hidden dark:border-stone-700" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><img class="h-6 w-6 object-contain" src="images/ham-icon.png" alt="Hamburger Icon" aria-hidden="true"></button>
       </div>
@@ -36,8 +37,9 @@
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="index.html">Home</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page1.html">Menu</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page2.html">About</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page4.html">Locations</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page3.html">Contact</a>
+        <a id="mobile-customer-account" class="rounded-lg px-3 py-2 font-semibold text-red-800 hover:bg-orange-100 dark:text-orange-300 dark:hover:bg-stone-800" href="customer-login.html">Sign in</a>
+        <button class="rounded-lg px-3 py-2 text-left font-semibold hover:bg-orange-100 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
       </div>
     </nav>
   </header>
@@ -49,13 +51,11 @@
       <p class="mt-4 text-lg uppercase text-stone-600 dark:text-stone-300">10 inches • Good for 3-4 person • 8 slices </p>
       <div class="mt-6 grid gap-4 rounded-2xl bg-orange-50 p-4 dark:bg-stone-950 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
-          <label class="block text-sm font-bold" for="order-branch">Choose your branch</label>
-          <select id="order-branch" class="mt-2 w-full rounded-xl border border-orange-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-900 sm:max-w-sm">
-            <option value="1" data-store="PizzaHaus Sipocot">Sipocot Branch Store</option>
-            <option value="2" data-store="PizzaHaus Naga City">Naga City Main Office</option>
-          </select>
+          <p class="block text-sm font-bold">Branch</p>
+          <p id="branch-name" class="mt-2 text-sm text-stone-700 dark:text-stone-200">Loading branches…</p>
+          <p id="branch-location" class="mt-1 text-xs text-stone-600 dark:text-stone-300"></p>
         </div>
-        <a id="branch-directions" class="font-bold text-red-800 hover:underline dark:text-orange-300" href="page4.html">Branch hours &amp; directions →</a>
+        <a id="branch-directions" class="font-bold text-red-800 hover:underline dark:text-orange-300" href="page3.html#visit-us">Branch hours &amp; directions →</a>
       </div>
       <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-red-900 p-5 text-white">
         <div><p class="text-xs font-bold uppercase tracking-widest text-amber-300">Shareable favorites</p><p class="mt-1 text-lg font-extrabold">Save a pizza for your next visit</p></div>
@@ -88,15 +88,15 @@
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p1.png" alt="Ham and cheese pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Ham &amp; Cheese</h2><span class="font-bold text-red-700 dark:text-orange-300">P150</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delicious combination of ham and cheese on a crispy crust.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Ham &amp; Cheese</h2><span class="font-bold text-red-700 dark:text-orange-300">P150.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delicious combination of ham and cheese on a crispy crust.</p></div>
       </article>
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p2.png" alt="Hawaiian pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Hawaiian</h2><span class="font-bold text-red-700 dark:text-orange-300">P150</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A generous mix of savory toppings on a golden, cheesy crust.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Hawaiian</h2><span class="font-bold text-red-700 dark:text-orange-300">P150.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A generous mix of savory toppings on a golden, cheesy crust.</p></div>
       </article>
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p3.png" alt="Pepperoni pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Pepperoni</h2><span class="font-bold text-red-700 dark:text-orange-300">P150</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A spicy blend of pepperoni and mozzarella on a classic tomato base.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Pepperoni</h2><span class="font-bold text-red-700 dark:text-orange-300">P150.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A spicy blend of pepperoni and mozzarella on a classic tomato base.</p></div>
       </article>
     </div>
     </section>
@@ -108,15 +108,15 @@
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p4.png" alt="Pork floss pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Pork Floss</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A classic pizza topped with sweet and savory pork floss.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Pork Floss</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A classic pizza topped with sweet and savory pork floss.</p></div>
       </article>
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p5.jpg" alt="Overload pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Overload</h2><span class="font-bold text-red-700 dark:text-orange-300">P190</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">Meat and vegetables loaded with our signature tomato sauce.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Overload</h2><span class="font-bold text-red-700 dark:text-orange-300">P190.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">Meat and vegetables loaded with our signature tomato sauce.</p></div>
       </article>
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p6.jpg" alt="PizzaHaus Special pizza">
-        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">PizzaHaus Special</h2><span class="font-bold text-red-700 dark:text-orange-300">P220</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">One of our signature pizza creations from PizzaHaus.</p></div>
+        <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">PizzaHaus Special</h2><span class="font-bold text-red-700 dark:text-orange-300">P220.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">One of our signature pizza creations from PizzaHaus.</p></div>
       </article>
     </div>
     </section>
@@ -128,31 +128,31 @@
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p7.jpg" alt="Beef and mushroom pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Beef &amp; Mushroom</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A hearty combination of tender beef and fresh mushrooms on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Beef &amp; Mushroom</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A hearty combination of tender beef and fresh mushrooms on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p8.jpg" alt="Crab and garlic pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Crab &amp; Garlic</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delightful combination of succulent crab and aromatic garlic on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Crab &amp; Garlic</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delightful combination of succulent crab and aromatic garlic on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p9.png" alt="Chinese sausage pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Chinese Sausage</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A savory combination of authentic Chinese sausage on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Chinese Sausage</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A savory combination of authentic Chinese sausage on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p10.png" alt="Tuna and corn pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Tuna &amp; Corn</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A refreshing combination of fresh tuna and sweet corn on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Tuna &amp; Corn</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A refreshing combination of fresh tuna and sweet corn on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p11.jpg" alt="Bacon pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Bacon</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delicious combination of crispy bacon on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Bacon &amp; Hawaiian</h2><span class="font-bold text-red-700 dark:text-orange-300">P170.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A combination of bacon and Hawaiian-style toppings on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
-          <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p12.jpg" alt="Sisig pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Sisig</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A flavorful Filipino dish featuring crispy pork belly and other ingredients on a crispy crust.</p></div>
+          <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p12.jpg" alt="Overload and ham and cheese pizza">
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Overload &amp; Ham and Cheese</h2><span class="font-bold text-red-700 dark:text-orange-300">P170.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A combination of Overload and ham and cheese on a crispy crust.</p></div>
         </article>
         <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
           <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p13.jpg" alt="Cheese Burger pizza">
-          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Cheese Burger</h2><span class="font-bold text-red-700 dark:text-orange-300">P180</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delicious combination of melted cheese and juicy beef on a crispy crust.</p></div>
+          <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Cheese Burger</h2><span class="font-bold text-red-700 dark:text-orange-300">P180.00</span></div><p class="mt-2 text-stone-600 dark:text-stone-300">A delicious combination of melted cheese and juicy beef on a crispy crust.</p></div>
         </article>
       </div>
     </section>
@@ -167,7 +167,7 @@
           <div class="p-5">
             <div class="flex justify-between gap-3">
               <h2 class="text-xl font-bold">Combo A</h2>
-              <span class="font-bold text-red-700 dark:text-orange-300">P225</span>
+              <span class="font-bold text-red-700 dark:text-orange-300">P225.00</span>
             </div>
             <p class="mt-2 text-stone-600 dark:text-stone-300">Regular Ham &amp; Cheese, 1.5L Coke, and our signature tomato sauce.</p>
           </div>
@@ -175,7 +175,7 @@
       <article class="group overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl dark:border-stone-800 dark:bg-stone-950">
         <img class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" src="images/p15.jpg" alt="Combo B: ham and cheese and Hawaiian pizzas with a drink">
         <div class="p-5"><div class="flex justify-between gap-3"><h2 class="text-xl font-bold">Combo B</h2>
-          <span class="font-bold text-red-700 dark:text-orange-300">P375</span>
+          <span class="font-bold text-red-700 dark:text-orange-300">P375.00</span>
         </div>
           <p class="mt-2 text-stone-600 dark:text-stone-300">Regular Ham &amp; Cheese, Hawaiian, and 1.5L Coke with our signature tomato sauce.</p>
         </div>
@@ -197,26 +197,17 @@
         <legend class="px-1 font-bold">Make it yours</legend>
         <label class="grid min-w-0 gap-2 text-sm font-semibold">Size
           <select id="custom-size" class="w-full min-w-0 rounded-lg border border-orange-200 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900">
-            <option value="10" data-extra="0">10 inch · Regular</option>
-            <option value="12" data-extra="80">12 inch · +P80</option>
-            <option value="14" data-extra="160">14 inch · +P160</option>
+            <option value="">Loading sizes…</option>
           </select>
         </label>
         <label class="grid min-w-0 gap-2 text-sm font-semibold">Crust
           <select id="custom-crust" class="w-full min-w-0 rounded-lg border border-orange-200 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900">
-            <option value="Classic" data-extra="0">Classic</option>
-            <option value="Thin" data-extra="0">Thin</option>
-            <option value="Cheese-stuffed" data-extra="50">Cheese-stuffed · +P50</option>
+            <option value="">Loading crusts…</option>
           </select>
         </label>
         <div class="sm:col-span-2">
-          <p class="mb-2 text-sm font-semibold">Extra toppings · P25 each</p>
-          <p class="mb-2 text-xs text-stone-500 dark:text-stone-400">Sample prices for the local demo checkout.</p>
-          <div class="flex flex-wrap gap-3 text-sm">
-            <label class="flex items-center gap-2"><input type="checkbox" name="extra-topping" value="Extra cheese"> Extra cheese</label>
-            <label class="flex items-center gap-2"><input type="checkbox" name="extra-topping" value="Mushrooms"> Mushrooms</label>
-            <label class="flex items-center gap-2"><input type="checkbox" name="extra-topping" value="Pepperoni"> Pepperoni</label>
-          </div>
+          <p class="mb-2 text-sm font-semibold">Extra toppings</p>
+          <div id="extra-toppings" class="flex flex-wrap gap-3 text-sm"></div>
         </div>
       </fieldset>
       <div class="mt-6 flex items-center justify-center gap-5">
@@ -234,7 +225,7 @@
         <h2 id="order-modal-title" class="text-2xl font-black">Your cart &amp; order history</h2>
         <button id="close-order-modal" class="grid h-10 w-10 place-items-center rounded-full border border-stone-300 text-xl dark:border-stone-700" type="button" aria-label="Close orders">×</button>
       </div>
-      <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">Demo checkout only: drafts, order history, and checkout details are saved in this browser and are not sent to the store. Do not enter real payment credentials.</p>
+      <p class="mt-2 text-sm text-stone-500 dark:text-stone-400">Your cart and order history are saved to your customer account. Pay in cash when you pick up or receive your order.</p>
       <h3 class="mt-5 font-bold">Current cart</h3>
       <div id="order-list" class="mt-5 space-y-3"></div>
       <div class="mt-6 flex items-center justify-between border-t border-orange-100 pt-4 dark:border-stone-700">
@@ -263,19 +254,74 @@
             </label>
           </div>
         </fieldset>
+        <label class="grid gap-2 text-sm font-bold" for="order-store">Pickup or delivery branch
+          <select id="order-store" class="w-full rounded-xl border border-orange-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-900" required disabled>
+            <option value="" selected>Loading branches…</option>
+          </select>
+        </label>
         <label class="grid gap-2 text-sm font-bold" for="payment-method">Payment method
           <select id="payment-method" class="w-full rounded-xl border border-orange-200 bg-white px-4 py-3 dark:border-stone-700 dark:bg-stone-900">
             <option value="Cash">Cash on pickup/delivery</option>
-            <option value="GCash">GCash (demo)</option>
-            <option value="Maya">Maya (demo)</option>
-            <option value="PayPal">PayPal (demo)</option>
           </select>
         </label>
-        <p class="text-xs text-stone-500 dark:text-stone-400">Demo only: selecting GCash, Maya, or PayPal does not make a payment.</p>
+        <p class="text-xs text-stone-500 dark:text-stone-400">Payment is collected in cash at pickup or delivery.</p>
         <div id="delivery-details" class="space-y-4">
           <div>
-            <label class="mb-2 block font-bold" for="delivery-location">Delivery location</label>
-            <textarea id="delivery-location" class="w-full rounded-xl border border-orange-200 bg-white px-4 py-3 outline-none focus:border-red-800 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-900" rows="3" placeholder="House number, street, barangay, city" required></textarea>
+            <label class="mb-2 block font-bold" for="delivery-barangay">Sipocot barangay</label>
+            <select id="delivery-barangay" class="w-full rounded-xl border border-orange-200 bg-white px-4 py-3 outline-none focus:border-red-800 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-900" required>
+              <option value="">Select a Sipocot barangay</option>
+              <option>Aldezary</option>
+              <option>Alteza</option>
+              <option>Anib</option>
+              <option>Awayan</option>
+              <option>Azucena</option>
+              <option>Bagong Sirang</option>
+              <option>Binahian</option>
+              <option>Bolo Norte</option>
+              <option>Bolo Sur</option>
+              <option>Bulan</option>
+              <option>Bulawan</option>
+              <option>Cabuyao</option>
+              <option>Caima</option>
+              <option>Calagbangan</option>
+              <option>Calampinay</option>
+              <option>Carayrayan</option>
+              <option>Cotmo</option>
+              <option>Gabi</option>
+              <option>Gaongan</option>
+              <option>Impig</option>
+              <option>Lipilip</option>
+              <option>Lubigan Jr.</option>
+              <option>Lubigan Sr.</option>
+              <option>Malaguico</option>
+              <option>Malubago</option>
+              <option>Manangle</option>
+              <option>Mangapo</option>
+              <option>Mangga</option>
+              <option>Manlubang</option>
+              <option>Mantila</option>
+              <option>North Centro</option>
+              <option>North Villazar</option>
+              <option>Sagrada Familia</option>
+              <option>Salanda</option>
+              <option>Salvacion</option>
+              <option>San Isidro</option>
+              <option>San Vicente</option>
+              <option>Serranzana</option>
+              <option>South Centro</option>
+              <option>South Villazar</option>
+              <option>Taisan</option>
+              <option>Tara</option>
+              <option>Tible</option>
+              <option>Tula-tula</option>
+              <option>Vigaan</option>
+              <option>Yabo</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-2 block font-bold" for="delivery-location">House number and street</label>
+            <textarea id="delivery-location" class="w-full rounded-xl border border-orange-200 bg-white px-4 py-3 outline-none focus:border-red-800 focus:ring-2 focus:ring-orange-200 dark:border-stone-700 dark:bg-stone-900" rows="2" placeholder="House number, street, or sitio" required></textarea>
+            <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Delivery is available only within Sipocot, Camarines Sur.</p>
           </div>
           <div>
             <label class="mb-2 block font-bold" for="delivery-notes">Delivery notes <span class="font-normal text-stone-500">(optional)</span></label>
@@ -285,7 +331,7 @@
         <p id="delivery-status" class="hidden rounded-xl bg-red-100 px-3 py-2 text-sm font-semibold text-red-800 dark:bg-red-950 dark:text-red-200" role="alert"></p>
       </div>
       <section class="mt-6 border-t border-orange-100 pt-4 dark:border-stone-700" aria-labelledby="order-history-heading">
-        <h3 id="order-history-heading" class="font-bold">Order history on this browser</h3>
+        <h3 id="order-history-heading" class="font-bold">Order history</h3>
         <div id="order-history" class="mt-3 space-y-3"></div>
       </section>
       <button id="place-order" class="mt-5 w-full rounded-xl bg-red-800 px-4 py-3 font-bold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50" type="button">Place order</button>
@@ -305,6 +351,8 @@
   <footer class="border-t border-[#e8ddca] px-4 py-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:text-stone-400">© 2026 PizzaHouse · Fresh from our oven</footer>
   <script src="theme.js" defer></script>
   <script src="mobile-nav.js" defer></script>
+  <script src="api-client.js" defer></script>
+  <script src="customer-auth.js" defer></script>
   <script src="shared-data.js" defer></script>
   <script src="menu.js" defer></script>
 </body>

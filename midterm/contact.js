@@ -8,8 +8,35 @@ if (contactForm) {
   const orderNumberField = contactForm.querySelector("#order-number-field");
   const orderNumberInput = contactForm.querySelector("#order-number");
   const topicOptions = contactForm.querySelector("[data-topic-options]");
+  const branchField = contactForm.querySelector("#branch");
+  const formStatus = document.querySelector("#form-status");
   const ratingLabels = ["Poor", "Okay", "Good", "Great", "Excellent"];
   let previewRating = 0;
+
+  branchField.disabled = true;
+  window.PizzaHausAPI.request("/api/stores").then((stores) => {
+    if (!Array.isArray(stores) || !stores.length) throw new Error("No branch information is available.");
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select a branch";
+    const general = document.createElement("option");
+    general.value = "Not sure / general question";
+    general.textContent = "Not sure / general question";
+    branchField.replaceChildren(
+      placeholder,
+      ...stores.map((store) => {
+        const option = document.createElement("option");
+        option.value = store.StoreName;
+        option.textContent = store.StoreName;
+        return option;
+      }),
+      general
+    );
+    branchField.disabled = false;
+  }).catch((error) => {
+    formStatus.textContent = error.message;
+    formStatus.className = "rounded-xl bg-red-100 p-4 text-red-800 dark:bg-red-950 dark:text-red-200";
+  });
 
   const updateRatingStars = () => {
     const selectedRating = Number(ratingInputs.find((input) => input.checked)?.value || 0);
@@ -61,9 +88,9 @@ if (contactForm) {
   updateRatingStars();
   updateOrderNumberVisibility();
 
-  contactForm.addEventListener("submit", (event) => {
+  contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const status = document.querySelector("#form-status");
+    const status = formStatus;
     contactForm.querySelectorAll("[aria-invalid='true']").forEach((field) => {
       field.removeAttribute("aria-invalid");
       field.classList.remove("border-red-600");
@@ -87,7 +114,29 @@ if (contactForm) {
       return;
     }
 
-    status.textContent = "Thanks for your feedback. This demo form does not send or store responses yet.";
+    try {
+      if (!window.PizzaHausFeedback || typeof window.PizzaHausFeedback.add !== "function") {
+        throw new Error("The feedback service could not be loaded. Reload the page and try again.");
+      }
+      const selectedRating = Number(ratingInputs.find((input) => input.checked).value);
+      await window.PizzaHausFeedback.add({
+        name: contactForm.querySelector("#name").value.trim(),
+        email: contactForm.querySelector("#email").value.trim(),
+        rating: selectedRating,
+        branch: contactForm.querySelector("#branch").value,
+        topic: topicInputs.find((input) => input.checked).value,
+        message: contactForm.querySelector("#message").value.trim(),
+        isPublic: contactForm.querySelector("#feedback-public").checked
+      });
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = "rounded-xl bg-red-100 p-4 text-red-800 dark:bg-red-950 dark:text-red-200";
+      return;
+    }
+
+    status.textContent = contactForm.querySelector("#feedback-public").checked
+      ? "Thanks! Your rating and opted-in comment are saved to PizzaHaus."
+      : "Thanks! Your rating and comment are saved to PizzaHaus. Your comment stays private.";
     status.className = "rounded-xl bg-green-100 p-4 text-green-800 dark:bg-green-950 dark:text-green-200";
     contactForm.reset();
   });

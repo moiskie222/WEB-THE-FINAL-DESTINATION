@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>Customer account | PizzaHaus</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="pizzahaus-background.css">
+  <link rel="stylesheet" href="staff.css">
+  <script>
+    try {
+      if (localStorage.getItem("theme") === "dark" ||
+          (!localStorage.getItem("theme") && matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (error) {
+      console.error("Unable to load the saved color theme.", error);
+    }
+  </script>
+  <script src="theme.js" defer></script>
+  <script src="api-client.js" defer></script>
+  <script src="customer-auth.js" defer></script>
+  <script src="customer-login.js" defer></script>
+</head>
+<body>
+  <main class="staff-auth customer-auth-page">
+    <button class="theme-toggle customer-auth-theme" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <img src="images/sun-icon.webp" alt="Sun icon">
+      <span>Theme</span>
+    </button>
+    <section class="customer-auth-card" aria-label="PizzaHaus customer account">
+      <div class="customer-auth-forms">
+        <p class="eyebrow">WELCOME TO PIZZAHAUS</p>
+        <h1 id="customer-auth-title">Sign in</h1>
+        <p class="page-subtitle" data-auth-subtitle>Sign in to your customer account to continue.</p>
+
+        <form id="customer-login-form" class="staff-login-form customer-login-form" novalidate>
+          <label for="customer-login-identifier">Email or phone number
+            <input id="customer-login-identifier" name="identifier" type="text" autocomplete="username" required>
+          </label>
+          <label for="customer-login-password">Password
+            <input id="customer-login-password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="customer-auth-message" data-login-message role="alert" hidden></p>
+          <button class="primary-button" type="submit">Sign in</button>
+        </form>
+
+        <form id="customer-create-form" class="staff-login-form customer-create-form" novalidate hidden>
+          <label for="customer-first-name">First name
+            <input id="customer-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="40" required>
+          </label>
+          <label for="customer-middle-name">Middle name (optional)
+            <input id="customer-middle-name" name="middleName" type="text" autocomplete="additional-name" maxlength="38">
+          </label>
+          <label for="customer-last-name">Last name
+            <input id="customer-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="40" required>
+          </label>
+          <label for="customer-create-email">Email
+            <input id="customer-create-email" name="email" type="email" autocomplete="email" required>
+          </label>
+          <label for="customer-create-phone">Phone number
+            <input id="customer-create-phone" name="phone" type="tel" autocomplete="tel" maxlength="50" required>
+          </label>
+          <label for="customer-create-location">Location / address
+            <input id="customer-create-location" name="location" type="text" autocomplete="street-address" maxlength="255" required>
+          </label>
+          <label for="customer-create-password">Password
+            <input id="customer-create-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label for="customer-confirm-password">Confirm password
+            <input id="customer-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <p class="customer-auth-message" data-create-message role="alert" hidden></p>
+          <button class="primary-button" type="submit">Create account</button>
+        </form>
+
+        <p class="customer-account-disclaimer">Your account is stored securely. Contact PizzaHaus staff if you need help accessing it.</p>
+        <a class="staff-back-link" href="index.html">Back to PizzaHaus</a>
+      </div>
+
+      <aside class="customer-auth-welcome">
+        <a class="brand customer-auth-brand" href="index.html">
+          <img class="brand-mark" src="images/pizza-logo.webp" alt="">
+          <span><strong>PizzaHaus</strong><small>CUSTOMER ACCOUNT</small></span>
+        </a>
+        <div class="customer-auth-welcome-copy" data-welcome-mode="login">
+          <p class="customer-auth-kicker">FRESH FROM OUR OVEN</p>
+          <h2>Hello, welcome!</h2>
+          <p>Don't have an account?</p>
+          <button class="customer-auth-switch" type="button" data-auth-mode="create" aria-pressed="false">Create account</button>
+        </div>
+        <div class="customer-auth-welcome-copy" data-welcome-mode="create" hidden>
+          <p class="customer-auth-kicker">JOIN PIZZAHAUS</p>
+          <h2>Welcome to the family!</h2>
+          <p>Already have an account?</p>
+          <button class="customer-auth-switch" type="button" data-auth-mode="login" aria-pressed="true">Sign in</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

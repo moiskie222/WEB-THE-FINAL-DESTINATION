@@ -1,70 +1,52 @@
 (function () {
   const sessionKey = "pizzahaus-staff-session-v1";
-  const demoUsers = [
-    { username: "admin@pizzahaus.demo", password: "AdminDemo123!", role: "admin", name: "PizzaHaus Administrator" },
-    { username: "clerk@pizzahaus.demo", password: "ClerkDemo123!", role: "clerk", name: "PizzaHaus Clerk" }
-  ];
 
-  function getSession() {
-    try {
-      const session = JSON.parse(sessionStorage.getItem(sessionKey) || "null");
-      return session && ["admin", "clerk"].includes(session.role) ? session : null;
-    } catch (error) {
-      console.error("Unable to read the PizzaHaus demo staff session.", error);
-      try {
-        sessionStorage.removeItem(sessionKey);
-      } catch (removeError) {
-        console.error("Unable to clear the invalid PizzaHaus demo staff session.", removeError);
-      }
-      return null;
-    }
-  }
-
-  function signIn(username, password) {
-    const user = demoUsers.find((candidate) =>
-      candidate.username === String(username).trim().toLowerCase() && candidate.password === password
-    );
-    if (!user) return null;
-
-    const session = { role: user.role, name: user.name };
-    try {
-      sessionStorage.setItem(sessionKey, JSON.stringify(session));
-    } catch (error) {
-      console.error("Unable to save the PizzaHaus demo staff session.", error);
-      throw new Error("Sign-in could not be saved in this browser. Check session storage and try again.");
-    }
+  function saveSession(user) {
+    const session = { id: user.id, role: user.role, name: user.name, email: user.email };
+    sessionStorage.setItem(sessionKey, JSON.stringify(session));
     return session;
   }
 
-  function signOut() {
-    try {
-      sessionStorage.removeItem(sessionKey);
-    } catch (error) {
-      console.error("Unable to end the PizzaHaus demo staff session.", error);
-      throw new Error("Sign-out could not be completed in this browser.");
+  async function signIn(email, password) {
+    const result = await window.PizzaHausAPI.request("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password })
+    });
+    if (!["admin", "clerk"].includes(result.user.role)) {
+      throw new Error("Use the customer sign-in page for this account.");
     }
+    return saveSession(result.user);
   }
 
-  function protectPage() {
+  async function signOut() {
+    await window.PizzaHausAPI.request("/api/auth/logout", { method: "POST" });
+    sessionStorage.removeItem(sessionKey);
+  }
+
+  async function protectPage() {
     const requiredRole = document.body.dataset.staffRole;
     if (!requiredRole) return;
-
-    const session = getSession();
-    const allowed = session && (session.role === requiredRole || session.role === "admin");
-    if (!allowed) {
+    let user;
+    try {
+      ({ user } = await window.PizzaHausAPI.request("/api/auth/session"));
+    } catch (error) {
+      window.location.replace("staff-login.html");
+      return;
+    }
+    if (!user || (user.role !== requiredRole && user.role !== "admin")) {
       window.location.replace(`staff-login.html?next=${encodeURIComponent(requiredRole)}`);
       return;
     }
-
+    saveSession(user);
     const name = document.querySelector("[data-staff-name]");
-    if (name) name.textContent = session.name;
+    if (name) name.textContent = user.name;
     document.querySelectorAll("[data-admin-only]").forEach((element) => {
-      element.hidden = session.role !== "admin";
+      element.hidden = user.role !== "admin";
     });
     document.querySelectorAll("[data-staff-signout]").forEach((button) => {
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
         try {
-          signOut();
+          await signOut();
           window.location.replace("staff-login.html");
         } catch (error) {
           const notice = document.querySelector("#staff-notice, #notice");
@@ -77,14 +59,8 @@
         }
       });
     });
-
-    const protectedScripts = { admin: "admin.js", clerk: "clerk.js" };
-    const scriptName = protectedScripts[requiredRole];
-    if (!scriptName || document.body.dataset.staffScript !== scriptName) {
-      throw new Error("The requested staff page is not configured correctly.");
-    }
     const script = document.createElement("script");
-    script.src = scriptName;
+    script.src = document.body.dataset.staffScript;
     script.onerror = () => {
       const notice = document.querySelector("#staff-notice, #notice");
       if (notice) {
@@ -95,6 +71,6 @@
     document.body.append(script);
   }
 
-  window.PizzaHausStaff = { getSession, signIn, signOut };
+  window.PizzaHausStaff = { signIn };
   document.addEventListener("DOMContentLoaded", protectPage);
 })();

@@ -22,10 +22,11 @@
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="index.html">Home</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page1.html">Menu</a>
         <a class="border-b-2 border-red-800 py-2 font-semibold text-red-800 dark:border-orange-300 dark:text-orange-300" aria-current="page" href="page2.html">About</a>
-        <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page4.html">Locations</a>
         <a class="border-b-2 border-transparent py-2 hover:border-red-800 hover:text-red-800 dark:hover:border-orange-300 dark:hover:text-orange-300" href="page3.html">Contact</a>
       </nav>
       <div class="flex gap-2">
+        <a id="customer-account-link" class="max-w-32 truncate rounded-full bg-red-800 px-4 py-2 text-sm font-bold text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-red-600 dark:bg-orange-300 dark:text-stone-900" href="customer-login.html">Sign in</a>
+        <button class="customer-signout-desktop rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-red-600 dark:border-stone-700 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
         <button id="theme-toggle" class="rounded-full border border-stone-300 px-3 py-2 text-sm dark:border-stone-700" type="button" aria-label="Switch to dark mode" aria-pressed="false"><img class="inline-block h-5 w-5 align-middle object-contain" src="images/sun-icon.webp" alt="Sun Icon" aria-hidden="true"> Theme</button>
         <button id="mobile-toggle" class="rounded-lg border border-stone-300 px-3 py-2 md:hidden dark:border-stone-700" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><img class="h-6 w-6 object-contain" src="images/ham-icon.png" alt="Hamburger Icon" aria-hidden="true"></button>
       </div>
@@ -35,8 +36,9 @@
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="index.html">Home</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page1.html">Menu</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page2.html">About</a>
-        <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page4.html">Locations</a>
         <a class="rounded-lg px-3 py-2 hover:bg-orange-100 dark:hover:bg-stone-800" href="page3.html">Contact</a>
+        <a id="mobile-customer-account" class="rounded-lg px-3 py-2 font-semibold text-red-800 hover:bg-orange-100 dark:text-orange-300 dark:hover:bg-stone-800" href="customer-login.html">Sign in</a>
+        <button class="rounded-lg px-3 py-2 text-left font-semibold hover:bg-orange-100 dark:hover:bg-stone-800" data-customer-signout type="button" hidden>Log out</button>
       </div>
     </nav>
   </header>
@@ -58,5 +60,6 @@
   <footer class="border-t border-[#e8ddca] px-4 py-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:text-stone-400">© 2026 PizzaHouse · Fresh from our oven</footer>
   <script src="theme.js" defer></script>
   <script src="mobile-nav.js" defer></script>
+  <script src="customer-auth.js" defer></script>
 </body>
 </html>

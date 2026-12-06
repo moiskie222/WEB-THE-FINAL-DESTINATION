@@ -19,6 +19,7 @@
     }
   </script>
   <script src="theme.js" defer></script>
+  <script src="api-client.js" defer></script>
   <script src="shared-data.js" defer></script>
   <script src="staff-auth.js" defer></script>
 </head>
@@ -40,6 +41,7 @@
         <p class="nav-section-label">INVENTORY</p>
         <a class="nav-link" href="#Ingredient" data-table="Ingredient"><span class="nav-icon"><img src="images/ingredient-icon.png" alt=""></span>Ingredients<span class="nav-count" data-nav-count="Ingredient">0</span></a>
         <a class="nav-link" href="#MenuItem" data-table="MenuItem"><span class="nav-icon"><img src="images/menu-icon.png" alt=""></span>Menu items<span class="nav-count" data-nav-count="MenuItem">0</span></a>
+        <a class="nav-link" href="#MenuCustomizationOption" data-table="MenuCustomizationOption"><span class="nav-icon">₱</span>Customization pricing<span class="nav-count" data-nav-count="MenuCustomizationOption">0</span></a>
         <div class="nav-divider" role="separator"></div>
         <p class="nav-section-label">OPERATIONS</p>
         <a class="nav-link" href="#DailyReport" data-table="DailyReport"><span class="nav-icon"><img src="images/daily%20report-icon.png" alt=""></span>Daily reports<span class="nav-count" data-nav-count="DailyReport">0</span></a>
@@ -51,8 +53,8 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="profile-avatar" aria-hidden="true">A</div>
-        <div class="profile-copy"><strong data-staff-name>Administrator</strong><span>Admin access</span></div>
-        <span class="online-dot" title="Browser storage"></span>
+        <div class="profile-copy"><strong>Administrator</strong><span>Admin dashboard</span></div>
+        <span class="online-dot" title="MySQL database"></span>
       </div>
     </aside>
 
@@ -62,6 +64,7 @@
         <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-controls="sidebar" aria-label="Collapse sidebar" aria-pressed="false">⇤</button>
         <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb-current">Overview</strong></div>
         <div class="topbar-right">
+          <button class="primary-button" id="add-staff-account" type="button">Add account</button>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><img src="images/sun-icon.webp" alt="Sun icon"><span>Theme</span></button>
           <button class="secondary-button" type="button" data-staff-signout>Sign out</button>
           <a class="visit-site" href="index.html">View website <span aria-hidden="true">↗</span></a>
@@ -77,6 +80,39 @@
           </div>
           <button class="primary-button" id="add-record" type="button"><span aria-hidden="true">＋</span> Add record</button>
         </div>
+
+        <dialog id="staff-account-dialog" class="staff-account-dialog" aria-labelledby="staff-account-title">
+          <form id="staff-account-form" class="staff-account-form">
+            <div class="staff-account-heading">
+              <span class="staff-account-icon" aria-hidden="true">＋</span>
+              <div>
+                <p class="eyebrow">TEAM ACCESS</p>
+                <h2 id="staff-account-title">Create an account</h2>
+                <p class="staff-account-description">Set up sign-in details and choose their access level.</p>
+              </div>
+              <button class="staff-account-close" type="button" id="close-staff-account" aria-label="Close">×</button>
+            </div>
+            <label class="staff-account-field">Email address
+              <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label class="staff-account-field">Role
+              <select name="role" required>
+                <option value="clerk">Clerk</option>
+                <option value="admin">Admin</option>
+              </select>
+              <span class="staff-account-field-hint">Choose Clerk or Admin access for this account.</span>
+            </label>
+            <label class="staff-account-field">
+              <span class="staff-account-label-row"><span>Password</span><span class="staff-account-field-hint">12 characters minimum</span></span>
+              <input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+            </label>
+            <p class="staff-login-error" id="staff-account-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+              <button class="secondary-button" type="button" id="cancel-staff-account">Cancel</button>
+              <button class="primary-button" type="submit">Save account</button>
+            </div>
+          </form>
+        </dialog>
 
         <div id="notice" class="notice" role="status" aria-live="polite" hidden>
           <span class="notice-icon" data-notice-icon aria-hidden="true"></span>
@@ -98,7 +134,7 @@
                 <table class="overview-table">
                   <thead><tr><th>ORDER</th><th>CUSTOMER</th><th>STORE</th><th>METHOD</th><th>STATUS</th></tr></thead>
                   <tbody id="recent-order-rows">
-                    <tr data-empty-orders><td colspan="5" class="empty-state">No customer orders saved in this browser yet.</td></tr>
+                    <tr data-empty-orders><td colspan="5" class="empty-state">No customer orders in the database yet.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -133,7 +169,7 @@
               <tbody id="table-body"></tbody>
             </table>
           </div>
-          <div class="table-foot"><span id="table-summary"></span><span>Changes save in this browser</span></div>
+          <div class="table-foot"><span id="table-summary"></span><span>Changes save to the database</span></div>
         </section>
 
         <section class="supplier-panel" id="supplier-panel" hidden aria-label="Supplier details">
@@ -189,6 +225,7 @@
       "CustomerOrder": {
         "label": "Orders",
         "id": "OrderID",
+        "readOnly": true,
         "fields": [
           ["OrderID", "number", "Order ID"],
           ["Reference", "text", "Reference"],
@@ -215,6 +252,9 @@
           ["OrderID", "number", "Order ID"],
           ["MenuItemID", "number", "Menu item ID"],
           ["Quantity", "number", "Quantity"],
+          ["Size", "number", "Size in inches"],
+          ["Crust", "text", "Crust"],
+          ["Toppings", "text", "Extra toppings"],
           ["Price", "number", "Price", { "step": "0.01" }]
         ]
       },
@@ -226,6 +266,18 @@
           ["MenuItemID", "number", "Menu item ID"],
           ["ItemName", "text", "Item name"],
           ["Price", "number", "Price", { "step": "0.01" }]
+        ]
+      },
+      "MenuCustomizationOption": {
+        "label": "Customization pricing",
+        "icon": "₱",
+        "id": "OptionID",
+        "fields": [
+          ["OptionID", "number", "Option ID"],
+          ["OptionType", "text", "Type (size, crust, topping)"],
+          ["OptionName", "text", "Option name"],
+          ["PriceDelta", "number", "Additional price", { "step": "0.01" }],
+          ["IsActive", "number", "Active (1 = yes, 0 = no)", { "min": "0", "max": "1", "step": "1" }]
         ]
       },
       "Store": {
@@ -308,11 +360,9 @@
         "fields": [
           ["ReportID", "number", "Report ID"],
           ["StoreID", "number", "Store ID"],
-          ["SupplierID", "number", "Supplier ID"],
           ["ReportDate", "date", "Report date"],
           ["TotalSales", "number", "Total sales", { "step": "0.01" }],
-          ["TotalOrders", "number", "Total orders"],
-          ["IngredientUsageSummary", "textarea", "Ingredient usage summary"]
+          ["TotalOrders", "number", "Total orders"]
         ]
       }
     }

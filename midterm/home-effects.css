@@ -12,6 +12,10 @@
   text-align: center;
 }
 
+.customer-signout-desktop {
+  display: none;
+}
+
 .welcome-strip[hidden] {
   display: none;
 }
@@ -118,6 +122,12 @@ html.dark .craving-chip:hover {
 @media (max-width: 640px) {
   .welcome-strip {
     font-size: 11px;
+  }
+}
+
+@media (min-width: 768px) {
+  .customer-signout-desktop:not([hidden]) {
+    display: inline-flex;
   }
 }
 

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="staff.css">
   <link rel="stylesheet" href="pizzahaus-background.css">
   <script src="theme.js" defer></script>
+  <script src="api-client.js" defer></script>
   <script src="shared-data.js" defer></script>
   <script src="staff-auth.js" defer></script>
 </head>
@@ -30,13 +31,23 @@
       <div>
         <p class="eyebrow">STAFF WORKSPACE</p>
         <h1>Order desk</h1>
-        <p class="page-subtitle">Review customer orders and update their status.</p>
+        <p class="page-subtitle">Manage customer orders and respond to customer requests.</p>
       </div>
       <button id="refresh-orders" class="secondary-button" type="button">Refresh orders</button>
     </div>
     <section id="clerk-overview" class="clerk-overview" aria-label="Order overview"></section>
     <div id="staff-notice" class="notice" role="status" aria-live="polite" hidden></div>
-    <p class="staff-demo-note">Browser-only demo: orders and status changes are stored on this device. Payments are not processed.</p>
+    <section class="clerk-controls clerk-request-panel" aria-labelledby="customer-requests-title">
+      <div class="clerk-panel-heading">
+        <div>
+          <p class="eyebrow">CUSTOMER SUPPORT</p>
+          <h2 id="customer-requests-title">Customer requests</h2>
+          <p class="page-subtitle">Review feedback and order questions, then update their status or respond.</p>
+        </div>
+        <button id="refresh-requests" class="secondary-button" type="button">Refresh requests</button>
+      </div>
+      <div id="clerk-request-list" class="clerk-order-list" aria-live="polite"></div>
+    </section>
     <div class="clerk-workspace">
       <section class="clerk-controls" aria-labelledby="clerk-controls-title">
         <div class="clerk-panel-heading">
@@ -148,5 +159,36 @@
   <template id="clerk-order-item-template"><li data-order-item></li></template>
   <template id="clerk-status-option-template"><option></option></template>
   <template id="clerk-empty-state-template"><div class="empty-state"></div></template>
+  <template id="clerk-request-template">
+    <article class="clerk-control-card">
+      <div class="clerk-control-heading">
+        <div>
+          <p class="eyebrow" data-request-topic></p>
+          <h3 data-request-customer></h3>
+        </div>
+        <span class="status-chip warning" data-request-status-label></span>
+      </div>
+      <div class="clerk-control-details">
+        <p><strong>Email:</strong> <span data-request-email></span></p>
+        <p><strong>Branch:</strong> <span data-request-branch></span></p>
+        <p><strong>Order reference:</strong> <span data-request-order></span></p>
+        <p><strong>Received:</strong> <span data-request-date></span></p>
+      </div>
+      <p class="clerk-request-message" data-request-message></p>
+      <div class="clerk-request-form">
+        <label>
+          Staff response
+          <textarea data-request-response rows="3" maxlength="2000"></textarea>
+        </label>
+        <div class="clerk-request-controls">
+          <label>
+            Status
+            <select data-request-status></select>
+          </label>
+          <button class="primary-button" type="button" data-save-request>Save request</button>
+        </div>
+      </div>
+    </article>
+  </template>
 </body>
 </html>
