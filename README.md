@@ -10,7 +10,7 @@ The `midterm` website is served by the Node API in `api`. Customer accounts, sav
 ## Database setup
 
 1. For a new database, run `pizzahaus_database.sql` in MySQL Workbench. It creates separate `admin_account` and `staff` tables. **It drops and recreates `PizzaHouseDB`; only run it when you intend to reset the database and lose its current data.**
-2. Then run `api/migrations/002_persistent_accounts_orders_feedback.sql`, `api/migrations/003_customer_state_and_order_customization.sql`, and `api/migrations/004_customer_phone_login.sql`, in that order, once each. These migrations add customer authentication, order checkout and customization fields, staff-managed customer request status and responses, saved carts, favorites, database-managed customization prices, and unique phone-number sign-in.
+2. Then run `002_persistent_accounts_orders_feedback.sql`, `003_customer_state_and_order_customization.sql`, and `004_customer_phone_login.sql`, in that order, once each. These one add customer authentication, order checkout and customization fields, staff-managed customer request status and responses, saved carts, favorites, database-managed customization prices, and unique phone-number sign-in.
 3. Create a private MySQL user for the API, or use an existing database user with select/insert/update/delete access:
 
    ```sql
@@ -19,7 +19,7 @@ The `midterm` website is served by the Node API in `api`. Customer accounts, sav
    FLUSH PRIVILEGES;
    ```
 
-If `PizzaHouseDB` already has data you want to keep, back it up and do not rerun the seed script. This schema change is intended for a fresh database reset; the API expects the separate account tables and the `StaffID` audit fields. For an existing installation with migrations 002 and 003 already applied, run only migration 004. It normalizes saved phone numbers and enforces uniqueness; resolve any customers sharing a phone number before adding that unique index.
+If `PizzaHouseDB` already has data you want to keep, back it up and do not rerun the seed script. This schema change is intended for a fresh database reset; the API expects the separate account tables and the `StaffID` audit fields. For an existing installation with 002 and 003 already applied, run only 004. It normalizes saved phone numbers and enforces uniqueness; resolve any customers sharing a phone number before adding that unique index.
 
 ## Configure and run
 
