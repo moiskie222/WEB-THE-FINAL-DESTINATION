@@ -99,7 +99,7 @@ function requireSession(...roles) {
     const session = sessionFromRequest(req);
     if (!session) return next(apiError(401, "Sign in to continue."));
     if (roles.length && !roles.includes(session.role)) {
-      return next(apiError(403, "You do not have permission to perform this action."));
+      return next(apiError(403, "This action is unavailable for this account."));
     }
     req.session = session;
     next();

@@ -158,10 +158,6 @@ CREATE TABLE DailyReportIngredientUsage (
   FOREIGN KEY (IngredientID) REFERENCES Ingredient(IngredientID)
 ) ENGINE=InnoDB;
 
-INSERT INTO customer_accout (first_name, last_name, email, `number`, location) VALUES
-  ('Ana', 'Cruz', 'ana.cruz@email.com', '0917-111-1111', 'Centro, Sipocot, Camarines Sur'),
-  ('Ben', 'Lopez', 'ben.lopez@email.com', '0918-222-2222', 'Tara, Sipocot, Camarines Sur');
-
 INSERT INTO Store (StoreName, Location, OperatingHours, ManagerName) VALUES
   ('Pizza House - Centro Branch', 'Centro, Sipocot, Camarines Sur', '10:00 AM - 9:00 PM', 'Mr. Christian'),
   ('Pizza House - Tara Branch', 'Tara, Sipocot, Camarines Sur', '10:00 AM - 9:00 PM', 'Branch Manager');
